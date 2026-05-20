@@ -157,4 +157,7 @@ C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\Pages\AddEditProductPage.baml
 C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\Pages\OrdersPage.baml
 C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\Pages\AddEditProductPage.g.cs
 C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\Pages\OrdersPage.g.cs
+C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\P.sourcelink.json
 C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
+C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\Pages\AddEditOrderPage.baml
+C:\Users\User\Desktop\P\obj\Debug\net8.0-windows\Pages\AddEditOrderPage.g.cs

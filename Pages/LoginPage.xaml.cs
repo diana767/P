@@ -21,6 +21,7 @@ namespace P.Pages
     /// </summary>
     public partial class LoginPage : Page
     {
+
         private readonly Day6RubForContext _db = new Day6RubForContext();
         public LoginPage()
         {
@@ -30,26 +31,31 @@ namespace P.Pages
         private void VhodPolzovatel(object sender, RoutedEventArgs e)
         {
             string login = LoginBox.Text.Trim();
-            string password = PasswordBox1.Text.Trim();
-
-            var users = _db.Users.ToList();
-            var user = users.FirstOrDefault(u => u.Login.Trim() == login && u.Password.Trim() == password);
-            if (user == null)
+            string password = PasswordBox.Password.Trim();
+            if (login ==""||password=="")
             {
-                MessageBox.Show("неверный логин или пароль");
+                MessageBox.Show("Введите логин или пароль");
+                return;
             }
-            else { NavigationService.Navigate(new MainPage(user)); }
+            var user = _db.Users.FirstOrDefault(x => x.Login.Trim() == login && x.Password.Trim() == password);
+            if(user==null)
+            {
+                MessageBox.Show("Неверный логин или пароль");
+                return;
+            }
+            NavigationService.Navigate(new MainPage(user));
+
         }
 
         private void VhodGost(object sender, RoutedEventArgs e)
         {
-            var guest = new User
+            var quest = new User
             {
-                IdRole = 4,
-                Fio = "Гость"
-
+                IdRole=4,
+                Fio="Guest"
             };
-            NavigationService.Navigate(new MainPage(guest));
+
+            NavigationService.Navigate(new MainPage(quest));
         }
     }
 }

@@ -12,49 +12,17 @@ namespace P.Pages
     public partial class MainPage : Page
     {
         private readonly Day6RubForContext _db = new Day6RubForContext();
-        private ObservableCollection<Tovar> _allTovars = new();
-        public ObservableCollection<Tovar> Tovars { get; set; } = new();
+        private ObservableCollection<Tovar> _allTovars = new ObservableCollection<Tovar>();
         public User CurrentUser { get; set; }
-
         public MainPage(User user)
         {
             InitializeComponent();
             CurrentUser = user;
             DataContext = this;
-
-            // Настройка интерфейса в зависимости от роли
-            SetupUIByRole();
-
+            SortBox.SelectedIndex = 0;
+            SetupUIByPole();
             LoadSuppliers();
-            LoadProducts(); // Переименовал для ясности
-        }
-
-        private void SetupUIByRole()
-        {
-            // Админ (IdRole=1) - все права
-            if (CurrentUser.IdRole == 1)
-            {
-                AddBtn.Visibility = Visibility.Visible;
-                DeleteBtn.Visibility = Visibility.Visible;
-                OrdersBtn.Visibility = Visibility.Visible;
-                FilterPanel.Visibility = Visibility.Visible;
-            }
-            // Менеджер (IdRole=2) - просмотр с фильтрацией и заказы
-            else if (CurrentUser.IdRole == 2)
-            {
-                AddBtn.Visibility = Visibility.Collapsed;
-                DeleteBtn.Visibility = Visibility.Collapsed;
-                OrdersBtn.Visibility = Visibility.Visible;
-                FilterPanel.Visibility = Visibility.Visible;
-            }
-            // Клиент (IdRole=3) и Гость (IdRole=4) - только просмотр
-            else
-            {
-                AddBtn.Visibility = Visibility.Collapsed;
-                DeleteBtn.Visibility = Visibility.Collapsed;
-                OrdersBtn.Visibility = Visibility.Collapsed;
-                FilterPanel.Visibility = Visibility.Collapsed;
-            }
+            LoadProducts();
         }
 
         private void LoadSuppliers()
@@ -65,118 +33,119 @@ namespace P.Pages
             SupplierBox.SelectedIndex = 0;
         }
 
-        private void LoadProducts()
+        private void SetupUIByPole()
         {
-            Tovars.Clear();
-            var tovars = _db.Tovars
-                .Include(m => m.IdCategoryNavigation)
-                .Include(m => m.IdProizvodNavigation)
-                .Include(m => m.IdPostNavigation)
-                .Include(m => m.IdEdIzmNavigation)
-                .ToList();
-
-            foreach (var product in tovars)
+            if (CurrentUser.IdRole == 1)
             {
-                // НИЧЕГО НЕ МЕНЯЕМ, просто добавляем как есть
-                Tovars.Add(product);
+                AddBtn.Visibility = Visibility.Visible;
+                DeleteBtn.Visibility = Visibility.Visible;
+                OrdersBtn.Visibility = Visibility.Visible;
+                FilterPanel.Visibility = Visibility.Visible;
             }
-
-            _allTovars = new ObservableCollection<Tovar>(Tovars);
-            ApplyFilters();
+            else if (CurrentUser.IdRole == 2)
+            {
+                AddBtn.Visibility = Visibility.Collapsed;
+                DeleteBtn.Visibility = Visibility.Collapsed;
+                OrdersBtn.Visibility = Visibility.Visible;
+                FilterPanel.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                AddBtn.Visibility = Visibility.Collapsed;
+                DeleteBtn.Visibility = Visibility.Collapsed;
+                OrdersBtn.Visibility = Visibility.Collapsed;
+                FilterPanel.Visibility = Visibility.Collapsed;
+            }
         }
-        private void ApplyFilters()
+
+        public void LoadProducts()
+        {
+            _allTovars.Clear();
+            var products = _db.Tovars
+                .Include(x => x.IdCategoryNavigation)
+                .Include(x => x.IdEdIzmNavigation)
+                .Include(x => x.IdProizvodNavigation)
+                .Include(x => x.IdPostNavigation)
+            .ToList();
+            _allTovars = new ObservableCollection<Tovar>(products);
+            ApplyFiltress();
+        }
+
+        private void ApplyFiltress()
         {
             var query = _allTovars.AsEnumerable();
-
-            // Поиск
-            if (!string.IsNullOrEmpty(SearchBox.Text))
+            if (!string.IsNullOrWhiteSpace(SearchBox.Text))
             {
-                var searchText = SearchBox.Text.ToLower();
-                query = query.Where(x =>
-                    (x.NameTovar?.ToLower().Contains(searchText) ?? false) ||
-                    (x.Opisanie?.ToLower().Contains(searchText) ?? false) ||
-                    (x.IdCategoryNavigation?.Category?.ToLower().Contains(searchText) ?? false) ||
-                    (x.IdProizvodNavigation?.Name?.ToLower().Contains(searchText) ?? false) ||
-                    (x.IdPostNavigation?.Name?.ToLower().Contains(searchText) ?? false));
-            }
+                string text = SearchBox.Text.ToLower();
 
-            // Фильтр по поставщику
+                query = query.Where(x =>
+                (x.NameTovar != null && x.NameTovar.ToLower().Contains(text)) ||
+                (x.Opisanie != null && x.Opisanie.ToLower().Contains(text)) ||
+                (x.Articul != null && x.Articul.ToLower().Contains(text)) ||
+                (x.IdCategoryNavigation.Category != null && x.IdCategoryNavigation.Category.ToLower().Contains(text)) ||
+                    (x.IdProizvodNavigation.Name != null && x.IdProizvodNavigation.Name.ToLower().Contains(text)) ||
+                    (x.IdPostNavigation.Name != null && x.IdPostNavigation.Name.ToLower().Contains(text)) ||
+                    (x.IdEdIzmNavigation.EdIzm1 != null && x.IdEdIzmNavigation.EdIzm1.ToLower().Contains(text)));
+            }
             if (SupplierBox.SelectedItem is Postavshik supplier && supplier.IdPost != 0)
             {
                 query = query.Where(x => x.IdPost == supplier.IdPost);
             }
 
-            // Сортировка
             if (SortBox.SelectedIndex == 1)
+            {
                 query = query.OrderBy(x => x.KolSklad);
+            }
             else if (SortBox.SelectedIndex == 2)
+            {
                 query = query.OrderByDescending(x => x.KolSklad);
+            }
             else
-                query = query.OrderBy(x => x.IdTovar); // Дефолтная сортировка
+            {
+                query = query.OrderBy(x => x.IdTovar);
+            }
 
-            Tovars = new ObservableCollection<Tovar>(query);
-            ProductsList.ItemsSource = Tovars;
-        }
-
-        private void Search_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
-
-        private void Sort_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            ApplyFilters();
-        }
-
-        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            ApplyFilters();
+            ProductsList.ItemsSource = new ObservableCollection<Tovar>(query);
         }
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new AddEditProductPage(null, _db, () => LoadProducts()));
+            NavigationService.Navigate(new AddEditProductPage(null, _db, LoadProducts));
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            if (ProductsList.SelectedItem is not Tovar selected)
+            if (ProductsList.SelectedItem is not Tovar product)
             {
                 MessageBox.Show("Выберите товар для удаления", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            // Проверка наличия в заказах
-            var inOrders = _db.SostavZakazs.Any(sz => sz.IdTovar == selected.IdTovar);
-            if (inOrders)
+            bool isInOrder = _db.SostavZakazs.Any(x => x.IdTovar == product.IdTovar);
+
+            if (isInOrder)
             {
-                MessageBox.Show("Нельзя удалить товар, который присутствует в заказах", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Нельзя удалить товар, который есть в заказе", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
-            var result = MessageBox.Show($"Удалить товар \"{selected.NameTovar}\"?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (result == MessageBoxResult.Yes)
-            {
-                try
-                {
-                    _db.Tovars.Remove(selected);
-                    _db.SaveChanges();
-                    LoadProducts(); // Перезагружаем
-                    MessageBox.Show("Товар удален", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ошибка: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-        }
+            var result = MessageBox.Show("Удалить выбранный товар?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
-        private void ProductsList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            // Только админ может редактировать
-            if (CurrentUser.IdRole == 1 && ProductsList.SelectedItem is Tovar selected)
+            if (result == MessageBoxResult.No)
             {
-                NavigationService.Navigate(new AddEditProductPage(selected, _db, () => LoadProducts()));
+                return;
+            }
+
+            try
+            {
+                _db.Tovars.Remove(product);
+                _db.SaveChanges();
+                LoadProducts();
+                MessageBox.Show("Товар удален", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -187,13 +156,35 @@ namespace P.Pages
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
-            NavigationService.Navigate(new LoginPage());
+            NavigationService.GoBack();
         }
 
-        private void Back_Click(object sender, RoutedEventArgs e)
+        private void ProductsList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-            if (NavigationService.CanGoBack)
-                NavigationService.GoBack();
+            if (CurrentUser.IdRole == 1 && ProductsList.SelectedItem is Tovar product)
+            {
+                NavigationService.Navigate(new AddEditProductPage(product, _db, LoadProducts));
+            }
+
+
+        }
+
+
+      
+
+        private void Sort_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            ApplyFiltress();
+        }
+
+        private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            ApplyFiltress();
+        }
+
+        private void SearchBox_SelectionChanged(object sender, RoutedEventArgs e)
+        {
+            ApplyFiltress();
         }
     }
 }

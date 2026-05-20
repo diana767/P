@@ -6,19 +6,19 @@
       xmlns:local="clr-namespace:P.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="LoginPage">
+      Title="LoginPage"
+      Background="White">
 
     <Grid>
-        <StackPanel Width="200" VerticalAlignment="Center" >
-            <Image  Width="130"
-Height="100"  Source="../Images/Icon.png" />
-            <TextBlock Text="Вход" FontSize="20" Margin="0 8 0 0" />
-            <TextBlock Text="Логин" Margin="0 8 0 0" />
-            <TextBox x:Name="LoginBox" Text=" " Margin="0 8 0 0"/>
-            <TextBlock Text="Пароль" Margin="0 8 0 0" />
-            <TextBox x:Name="PasswordBox1" Text=" " Margin="0 8 0 0"/>
-            <Button Content="Войти" Margin="0 8 0 0" Click="VhodPolzovatel"/>
-            <Button Content="Войти как гость" Margin="0 8 0 0" Click="VhodGost"/>
+        <StackPanel Width="230" VerticalAlignment="Center">
+            <Image Width="130" Height="100" Source="/Images/Icon.png" Stretch="Uniform"/>
+            <TextBlock Text="Вход" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+            <TextBlock Text="Логин" Margin="0,8,0,0"/>
+            <TextBox x:Name="LoginBox" Text="" Margin="0,5,0,0"/>
+            <TextBlock Text="Пароль" Margin="0,8,0,0"/>
+            <PasswordBox x:Name="PasswordBox" Margin="0,5,0,0"/>
+            <Button Content="Войти" Margin="0,12,0,0" Click="VhodPolzovatel"/>
+            <Button Content="Войти как гость" Margin="0,8,0,0" Click="VhodGost"/>
         </StackPanel>
     </Grid>
 </Page>

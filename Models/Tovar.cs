@@ -39,6 +39,6 @@ public partial class Tovar
     public virtual Proizvoditel IdProizvodNavigation { get; set; } = null!;
 
     public bool HasDiscount => Sale > 0;
-    public decimal PriceWithDiscount => Money * (1 - (decimal)Sale / 100);
-    public Brush StockColor => KolSklad == 0 ? Brushes.Red : Brushes.Black;
+    public decimal MoneyWithDiscount => Money - Money * Sale / 100;
+    public Brush RowColor => KolSklad == 0 ? Brushes.LightBlue : Sale > 15 ? new SolidColorBrush(Color.FromRgb(46, 139, 87)) : Brushes.White;
 }

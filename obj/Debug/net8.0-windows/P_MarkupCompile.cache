@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP
 C:\Users\User\Desktop\P\App.xaml
-5-1655890047
+61506370617
 221205875802
-23-887069080
+24-139187070
 2311014536875
-MainWindow.xaml;Pages\AddEditProductPage.xaml;Pages\LoginPage.xaml;Pages\MainPage.xaml;Pages\OrdersPage.xaml;
+MainWindow.xaml;Pages\AddEditOrderPage.xaml;Pages\AddEditProductPage.xaml;Pages\LoginPage.xaml;Pages\MainPage.xaml;Pages\OrdersPage.xaml;
 
 False
 
